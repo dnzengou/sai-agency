@@ -1,5 +1,24 @@
 # SAI Agents — KafCa E+Im+Bl suite (evolves evo-metaclaw)
 
+## Try the demo (one command, fully offline)
+
+```bash
+cd agents
+pip install -e .
+sai-demo        # or: python -m sai_agents.demo
+```
+
+Exercises every component of the stack — **B**lacklist, **P**ublisher, **D**eals,
+**Ci**rcuit breaker, **Im**pact scoring, **E**vent sourcing, **Bl** gate, and
+**ARM** classification — plus the **EvoMetaClaw trajectory flywheel** — in one
+shot. No Kafka broker required (local fallback). The demo boots an in-process
+ingest server, POSTs four sample leads (one of which is a jailbreak/injection
+attempt that gets rejected by the Blacklist), runs the KafCade deal cascade
+against the bundled RRSS dataset, orchestrates the full agent team against its
+own `/health` endpoint, and finally reads `GET /trajectory` to show the
+per-genome JSONL files the flywheel just appended (path is printed so you can
+`ls` and inspect the raw events).
+
 Production-ready, reusable agent suite for **SAI Agency**:
 
 - **Marketing** — positioning, content, acquisition insights
