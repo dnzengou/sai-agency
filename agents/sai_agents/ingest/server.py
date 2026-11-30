@@ -12,8 +12,9 @@ Design:
     ``run_coroutine_threadsafe``.
   * Optional bearer-token auth (``SAI_INGEST_TOKEN``).
   * Routes:
-      GET  /health  -> {"ok": true, "kafka_active": bool, "stats": {...}}
-      POST /ingest  -> {"accepted": bool, "event_id": str, "reason"?: str}
+      GET  /health      -> {"ok": true, "kafka_active": bool, "stats": {...}}
+      GET  /trajectory  -> EvoMetaClaw flywheel accumulation + breaker state
+      POST /ingest      -> {"accepted": bool, "event_id": str, "reason"?: str}
 
 Run: ``python -m sai_agents.ingest.server`` (or the ``sai-ingest`` script).
 """
@@ -188,6 +189,22 @@ class LeadIngestServer:
                     if not self._authed():
                         return self._send(401, {"error": "unauthorized"})
                     return self._send(200, server.analytics())
+                if route == "/trajectory":
+                    # EvoMetaClaw flywheel visibility: what genomes has this
+                    # publisher persisted, and how much data does each hold?
+                    traj = server.publisher.trajectory
+                    acc = traj.accumulation()
+                    return self._send(200, {
+                        "enabled": traj.enabled,
+                        "root": str(traj.root),
+                        "total_appended": traj.total_appended,
+                        "genomes": sorted(acc["by_genome"].keys()),
+                        "per_genome": acc["by_genome"],
+                        "total_events": acc["total_events"],
+                        "total_bytes": acc["total_bytes"],
+                        "breaker_state": server.publisher.breaker.state.value,
+                        "high_impact_events": len(server.publisher.high_impact_events()),
+                    })
                 return self._send(404, {"error": "not found"})
 
             def do_POST(self):

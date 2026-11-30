@@ -14,6 +14,25 @@ A reusable, production-hardened agent suite (KafCa E+Im+Bl) that:
 - Is **safe by construction**: blacklist for jailbreak/injection input + circuit
   breaker that halts publishing on repeated failures.
 
+## One-command user demo
+
+Fastest way to see the whole B+P+D+Ci+Im+E+Bl+ARM stack — plus the EvoMetaClaw
+trajectory flywheel — working end-to-end, with no Kafka broker required:
+
+```bash
+cd agents
+pip install -e .
+sai-demo        # or: python -m sai_agents.demo
+```
+
+The demo boots an in-process `LeadIngestServer`, POSTs four leads (one is a
+jailbreak/injection attempt that gets rejected by the **Blacklist**), runs the
+**KafCade** deal cascade (RRSS → normalize → Bl → dedupe → **ARM** → publish),
+runs the full `OrchestratorTeam` against the demo's own `/health` endpoint
+(elegant: it eats its own dogfood), then reads `GET /trajectory` and prints the
+per-genome trajectory files the flywheel just appended. The trajectory root
+path is printed so you can inspect the raw JSONL after.
+
 ## Deal Radar — the visible, functional feature
 
 The site now has a working **`/deals`** page (Deal Radar) that demonstrates the
